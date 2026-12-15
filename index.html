@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mental Health — ManBot Personal Apps</title>
+<meta name="description" content="ManBot Mental Health: daily check-in and mood journal, breathing reset, family and friends reminders, and motivation alerts you schedule yourself. Runs locally on your device.">
+<style>
+:root{--navy:#0a1f44;--navy2:#122e63;--red:#a6192e;--red2:#b22234;--gold:#f2c14e;--ink:#fff;--muted:#cfe0ff;--line:rgba(255,255,255,.35);--green:#2ecc71}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--red);color:var(--ink);line-height:1.55}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
+header{background:var(--navy);border-bottom:4px solid var(--gold)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;max-width:560px;margin:0 auto}
+.brand{font-weight:800;font-size:1.5rem;color:#fff}.brand span{color:#7db3ff}
+.nav a{color:var(--gold);font-weight:700;text-decoration:none;font-size:.95rem}
+.hero{display:flex;gap:14px;align-items:center;background:linear-gradient(160deg,var(--navy),var(--navy2));border:2px solid #fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hero img{width:92px;height:92px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);flex:none}
+.hero h1{font-size:1.7rem;line-height:1.15}.hero p{color:var(--muted);font-size:.95rem;margin-top:6px}
+.price{display:inline-block;margin-top:10px;background:var(--gold);color:var(--navy);font-weight:800;padding:5px 14px;border-radius:999px}
+.stars{text-align:center;color:#fff;letter-spacing:6px;margin:4px 0 12px;font-size:.9rem}
+.tile{background:linear-gradient(160deg,var(--navy2),var(--navy));border:2px solid #fff;border-radius:16px;margin:12px 0;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.tile>button.head{width:100%;background:none;border:none;color:#fff;text-align:left;padding:16px;font-size:1.12rem;font-weight:800;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.head .sub{display:block;font-size:.85rem;color:var(--gold);font-weight:600;margin-top:2px}
+.chev{color:var(--gold);font-size:1.2rem;transition:transform .2s;flex:none}
+.tile.open .chev{transform:rotate(180deg)}
+.body{display:none;padding:0 16px 18px}
+.tile.open .body{display:block}
+label{display:block;font-weight:700;color:var(--gold);margin:12px 0 5px;font-size:.92rem}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;color:#14213d;font-size:1rem;font-family:inherit}
+input.bad,select.bad,textarea.bad{border-color:#ff5a5a;outline:2px solid #ff5a5a}
+.btn{display:inline-block;background:var(--red2);color:#fff;border:2px solid #fff;border-radius:999px;padding:11px 20px;font-weight:800;cursor:pointer;font-size:1rem;margin-top:14px;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:transparent;color:#fff}
+.btn.small{padding:7px 14px;font-size:.88rem;margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.feedback{min-height:1.4em;margin-top:10px;font-weight:700;color:var(--gold)}
+.feedback.err{color:#ffb3b3}.feedback.ok{color:#9ff0c0}
+.moods{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.mood{flex:1;min-width:86px;background:rgba(255,255,255,.1);border:2px solid var(--line);color:#fff;border-radius:12px;padding:10px 4px;font-weight:800;cursor:pointer;font-size:.92rem}
+.mood.sel{border-color:var(--gold);background:rgba(242,193,78,.25);color:var(--gold)}
+.entry{background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.entry b{color:var(--gold)}.entry .when{color:var(--muted);font-size:.85rem}
+.entry .del{float:right;background:none;border:none;color:#ffb3b3;font-weight:800;cursor:pointer;font-size:1rem}
+.breath-circle{width:150px;height:150px;border-radius:50%;margin:18px auto;background:radial-gradient(circle at 35% 35%,#7db3ff,var(--navy2));border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;text-align:center;transition:transform 4s ease-in-out}
+.breath-status{text-align:center;color:var(--gold);font-weight:800;font-size:1.1rem;min-height:1.5em}
+.alert-preview{background:#fff;color:#14213d;border-radius:16px;padding:14px;margin-top:14px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.alert-preview.show{display:block;animation:pop .3s ease}
+.alert-preview .app{font-weight:800;color:var(--navy);font-size:.85rem}
+.alert-preview .msg{font-size:1.05rem;margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.note{color:var(--muted);font-size:.9rem;margin-top:10px}
+.trust{background:var(--navy);border:2px solid var(--gold);border-radius:16px;padding:16px;margin:18px 0;text-align:center}
+.trust b{color:var(--gold)}
+footer{text-align:center;color:#ffd9de;font-size:.88rem;margin-top:18px}
+footer a{color:var(--gold)}
+.crisis{background:#fff;color:#14213d;border-radius:16px;padding:16px;margin:14px 0;border:3px solid var(--gold)}
+.crisis b{color:var(--red2)}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">Man<span>Bot</span></div><a href="https://manbotservices.com/">manbotservices.com</a></div></header>
+<div class="wrap">
+  <div class="hero">
+    <img src="manbot-avatar.webp" alt="ManBot avatar">
+    <div>
+      <h1>🧠 Mental Health</h1>
+      <p>Daily check-in, breathing reset, family &amp; friends reminders, and motivation alerts you schedule. Runs locally on your device.</p>
+      <span class="price">$7.77/mo · Personal Bundle $14.99/mo</span>
+    </div>
+  </div>
+  <div class="stars">★ ★ ★ ★ ★</div>
+  <div class="row" style="justify-content:center">
+    <button class="btn ghost small" id="expandAll" type="button">Expand all</button>
+    <button class="btn ghost small" id="collapseAll" type="button">Collapse all</button>
+  </div>
+
+  <!-- DAILY CHECK-IN -->
+  <section class="tile open" id="tile-checkin">
+    <button class="head" type="button" aria-expanded="true"><span>📓 Daily Check-in<span class="sub">Mood journal — how are you today?</span></span><span class="chev">▾</span></button>
+    <div class="body">
+      <label>Today's mood</label>
+      <div class="moods" id="moods">
+        <button class="mood" type="button" data-mood="Great">😄 Great</button>
+        <button class="mood" type="button" data-mood="Good">🙂 Good</button>
+        <button class="mood" type="button" data-mood="Okay">😐 Okay</button>
+        <button class="mood" type="button" data-mood="Low">😔 Low</button>
+        <button class="mood" type="button" data-mood="Rough">😣 Rough</button>
+      </div>
+      <label for="journal">Journal note (optional)</label>
+      <textarea id="journal" rows="3" placeholder="What's on your mind today? Wins, worries, gratitude…"></textarea>
+      <button class="btn gold" id="saveCheckin" type="button">Save today's check-in</button>
+      <div class="feedback" id="checkinFeedback" aria-live="polite"></div>
+      <div id="checkinList"></div>
+    </div>
+  </section>
+
+  <!-- BREATHING RESET -->
+  <section class="tile" id="tile-breathing">
+    <button class="head" type="button" aria-expanded="false"><span>🌬️ Breathing Reset<span class="sub">Guided timer — breathe in, hold, breathe out</span></span><span class="chev">▾</span></button>
+    <div class="body">
+      <label for="breathPattern">Pattern</label>
+      <select id="breathPattern">
+        <option value="444">Calm — in 4 · hold 4 · out 4</option>
+        <option value="478">Sleep wind-down — in 4 · hold 7 · out 8</option>
+        <option value="box">Box — in 4 · hold 4 · out 4 · hold 4</option>
+      </select>
+      <label for="breathRounds">Rounds</label>
+      <select id="breathRounds"><option>3</option><option selected>5</option><option>10</option></select>
+      <div class="breath-circle" id="breathCircle">Ready</div>
+      <div class="breath-status" id="breathStatus">Tap start when you're ready.</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn gold" id="breathStart" type="button">Start breathing</button>
+        <button class="btn ghost" id="breathStop" type="button">Stop</button>
+      </div>
+      <div class="feedback" id="breathFeedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- FAMILY & FRIENDS -->
+  <section class="tile" id="tile-family">
+    <button class="head" type="button" aria-expanded="false"><span>❤️ Family &amp; Friends<span class="sub">Birthdays and call-your-people reminders</span></span><span class="chev">▾</span></button>
+    <div class="body">
+      <div id="peopleList"></div>
+      <label for="personName">Name</label>
+      <input id="personName" type="text" placeholder="e.g. Mom">
+      <label for="personType">Reminder type</label>
+      <select id="personType">
+        <option value="Birthday">🎂 Birthday</option>
+        <option value="Anniversary">💍 Anniversary</option>
+        <option value="Call">📞 Call / check in</option>
+      </select>
+      <label for="personDate">Date</label>
+      <input id="personDate" type="date">
+      <label for="personNote">Note (optional)</label>
+      <input id="personNote" type="text" placeholder="e.g. Loves flowers, call after 5pm">
+      <button class="btn gold" id="addPerson" type="button">Add reminder</button>
+      <div class="feedback" id="peopleFeedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- MOTIVATION ALERTS -->
+  <section class="tile" id="tile-motivation">
+    <button class="head" type="button" aria-expanded="false"><span>🔥 Motivation Alerts<span class="sub">Your words, your schedule</span></span><span class="chev">▾</span></button>
+    <div class="body">
+      <div id="alertList"></div>
+      <label for="alertTime">Time</label>
+      <input id="alertTime" type="time" value="07:00">
+      <label for="alertDays">Days</label>
+      <select id="alertDays">
+        <option>Every day</option><option>Weekdays</option><option>Weekends</option>
+        <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+        <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+      </select>
+      <label for="alertMsg">Your motivation message</label>
+      <textarea id="alertMsg" rows="2" placeholder="e.g. You've survived every hard day so far. Keep going."></textarea>
+      <div class="row">
+        <button class="btn gold" id="addAlert" type="button">Schedule alert</button>
+        <button class="btn ghost" id="previewAlert" type="button">Preview alert</button>
+      </div>
+      <div class="feedback" id="alertFeedback" aria-live="polite"></div>
+      <div class="alert-preview" id="alertPreview">
+        <div class="app">🤖 MANBOT · now</div>
+        <div class="msg" id="alertPreviewMsg"></div>
+      </div>
+      <p class="note">Demo preview — in the full app these arrive as phone notifications at your chosen times.</p>
+    </div>
+  </section>
+
+  <!-- SAVE / LOAD -->
+  <section class="tile" id="tile-save">
+    <button class="head" type="button" aria-expanded="false"><span>💾 Save / Load<span class="sub">Your data stays on your device</span></span><span class="chev">▾</span></button>
+    <div class="body">
+      <div class="row">
+        <button class="btn gold" id="saveData" type="button">Save my data</button>
+        <label class="btn ghost" for="loadFile" style="margin-top:14px;cursor:pointer">Load data</label>
+        <input id="loadFile" type="file" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="feedback" id="saveFeedback" aria-live="polite"></div>
+      <p class="note">Everything is stored locally on your device. Save a backup file any time; load it to restore.</p>
+    </div>
+  </section>
+
+  <div class="crisis">
+    <b>You're not alone.</b> This app is a personal organizer and journal — it is not therapy, counseling, or medical advice, and it doesn't replace a professional. If you're in crisis or thinking about harming yourself, call or text <b>988</b> in the US any time, day or night, to reach the Suicide and Crisis Lifeline. If you're in immediate danger, call 911.
+  </div>
+
+  <div class="trust">🛡️ <b>Built Different</b><br>Private &amp; Secure · No Data Harvesting · No Data-Center Clouds · No Electric-Grid Spikes<br><span style="color:var(--muted)">Runs lean and local-minded, on your device.</span></div>
+
+  <p style="text-align:center"><a class="btn gold" href="mailto:aaron@manbotservices.com?subject=Start%20my%20free%20month%20-%20Mental%20Health&body=Hi%20Aaron%2C%20I%20want%20to%20start%20my%20free%20Beta%20month%20of%20Mental%20Health%20(%247.77%2Fmo%20after%20month%20one).%0AName%3A%0APhone%3A">✉️ Start my free month — $7.77/mo after</a></p>
+  <footer>ManBot (Aaron Villa) · <a href="https://manbotservices.com/">manbotservices.com</a><br>Personal Bundle: Health &amp; Fitness + Mental Health + Finance — $14.99/mo</footer>
+</div>
+
+<script>
+"use strict";
+var KEY="manbot_mental_health_v1";
+var state={checkins:[],people:[],alerts:[]};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object"){state.checkins=p.checkins||[];state.people=p.people||[];state.alerts=p.alerts||[];}}}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fb(id,msg,kind){var el=$(id);el.textContent=msg;el.className="feedback "+(kind||"");}
+
+/* Collapsing skeleton */
+document.querySelectorAll(".tile > button.head").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var tile=btn.parentElement;var open=tile.classList.toggle("open");
+    btn.setAttribute("aria-expanded",open?"true":"false");
+  });
+});
+$("expandAll").addEventListener("click",function(){document.querySelectorAll(".tile").forEach(function(t){t.classList.add("open");t.querySelector("button.head").setAttribute("aria-expanded","true");});});
+$("collapseAll").addEventListener("click",function(){document.querySelectorAll(".tile").forEach(function(t){t.classList.remove("open");t.querySelector("button.head").setAttribute("aria-expanded","false");});});
+
+/* Daily check-in */
+var selectedMood="";
+document.querySelectorAll(".mood").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".mood").forEach(function(x){x.classList.remove("sel");});
+    b.classList.add("sel");selectedMood=b.getAttribute("data-mood");
+    fb("checkinFeedback","Mood set to "+selectedMood+". Add a note if you like, then save.","ok");
+  });
+});
+function renderCheckins(){
+  var list=$("checkinList");
+  if(!state.checkins.length){list.innerHTML='<p class="note">No check-ins yet. Your first one starts your streak. 🌱</p>';return;}
+  var sorted=state.checkins.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  list.innerHTML=sorted.map(function(c,i){
+    return '<div class="entry"><button class="del" type="button" data-del-checkin="'+esc(c.id)+'" aria-label="Delete check-in">✕</button><b>'+esc(c.mood)+'</b> <span class="when">'+esc(c.date)+'</span>'+(c.note?'<div>'+esc(c.note)+'</div>':'')+'</div>';
+  }).join("");
+  list.querySelectorAll("[data-del-checkin]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      state.checkins=state.checkins.filter(function(c){return String(c.id)!==btn.getAttribute("data-del-checkin");});
+      persist();renderCheckins();fb("checkinFeedback","Check-in removed.","ok");
+    });
+  });
+}
+$("saveCheckin").addEventListener("click",function(){
+  if(!selectedMood){fb("checkinFeedback","Pick a mood first — tap Great, Good, Okay, Low, or Rough above.","err");return;}
+  var today=new Date();var iso=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+  var existing=state.checkins.filter(function(c){return c.date===iso;})[0];
+  if(existing){existing.mood=selectedMood;existing.note=$("journal").value.trim();}
+  else{state.checkins.push({id:Date.now(),date:iso,mood:selectedMood,note:$("journal").value.trim()});}
+  persist();renderCheckins();
+  fb("checkinFeedback","✓ Check-in saved for "+iso+" — mood: "+selectedMood+". Proud of you for showing up.","ok");
+});
+
+/* Breathing reset */
+var breathTimer=null,breathRunning=false;
+function stopBreathing(msg){
+  breathRunning=false;if(breathTimer){clearTimeout(breathTimer);breathTimer=null;}
+  var c=$("breathCircle");c.style.transform="scale(1)";c.textContent="Ready";
+  if(msg){$("breathStatus").textContent=msg;}
+}
+$("breathStop").addEventListener("click",function(){stopBreathing("Stopped. Come back any time.");fb("breathFeedback","Breathing session stopped.","ok");});
+$("breathStart").addEventListener("click",function(){
+  stopBreathing();
+  var pat=$("breathPattern").value;
+  var phases=pat==="478"?[["Breathe in",4,1.35],["Hold",7,1.35],["Breathe out",8,1]]
+            :pat==="box"?[["Breathe in",4,1.35],["Hold",4,1.35],["Breathe out",4,1],["Hold",4,1]]
+            :[["Breathe in",4,1.35],["Hold",4,1.35],["Breathe out",4,1]];
+  var rounds=parseInt($("breathRounds").value,10)||5;
+  var round=1,phase=0;breathRunning=true;
+  fb("breathFeedback","Session started — "+rounds+" rounds. Follow the circle.","ok");
+  function step(){
+    if(!breathRunning)return;
+    if(round>rounds){stopBreathing("✓ Done. Notice how you feel now.");fb("breathFeedback","✓ Breathing reset complete — "+rounds+" rounds. Well done.","ok");return;}
+    var ph=phases[phase],circle=$("breathCircle");
+    circle.style.transitionDuration=ph[1]+"s";
+    circle.style.transform="scale("+ph[2]+")";
+    circle.textContent=ph[0];
+    $("breathStatus").textContent="Round "+round+" of "+rounds+" — "+ph[0].toLowerCase()+" ("+ph[1]+"s)";
+    breathTimer=setTimeout(function(){
+      phase++;if(phase>=phases.length){phase=0;round++;}
+      step();
+    },ph[1]*1000);
+  }
+  step();
+});
+
+/* Family & friends */
+function daysUntil(dateStr){
+  var parts=dateStr.split("-");if(parts.length!==3)return null;
+  var now=new Date();var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var next=new Date(now.getFullYear(),parseInt(parts[1],10)-1,parseInt(parts[2],10));
+  if(next<today)next=new Date(now.getFullYear()+1,parseInt(parts[1],10)-1,parseInt(parts[2],10));
+  return Math.round((next-today)/86400000);
+}
+function renderPeople(){
+  var list=$("peopleList");
+  if(!state.people.length){list.innerHTML='<p class="note">No reminders yet. Add the people who matter below. ❤️</p>';return;}
+  var sorted=state.people.slice().sort(function(a,b){return (daysUntil(a.date)||0)-(daysUntil(b.date)||0);});
+  list.innerHTML=sorted.map(function(p){
+    var d=daysUntil(p.date);
+    var when=d===0?"TODAY 🎉":d===1?"tomorrow":"in "+d+" days";
+    return '<div class="entry"><button class="del" type="button" data-del-person="'+esc(p.id)+'" aria-label="Delete reminder">✕</button><b>'+esc(p.name)+'</b> — '+esc(p.type)+' <span class="when">'+esc(p.date)+' · '+when+'</span>'+(p.note?'<div>'+esc(p.note)+'</div>':'')+'</div>';
+  }).join("");
+  list.querySelectorAll("[data-del-person]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      state.people=state.people.filter(function(p){return String(p.id)!==btn.getAttribute("data-del-person");});
+      persist();renderPeople();fb("peopleFeedback","Reminder removed.","ok");
+    });
+  });
+}
+$("addPerson").addEventListener("click",function(){
+  var name=$("personName"),date=$("personDate"),bad=null;
+  [name,date].forEach(function(el){el.classList.remove("bad");});
+  if(!name.value.trim())bad=name;else if(!date.value)bad=date;
+  if(bad){bad.classList.add("bad");bad.focus();fb("peopleFeedback","Please fill in the "+(bad===name?"name":"date")+" highlighted above.","err");return;}
+  state.people.push({id:Date.now(),name:name.value.trim(),type:$("personType").value,date:date.value,note:$("personNote").value.trim()});
+  persist();renderPeople();
+  fb("peopleFeedback","✓ Reminder added for "+name.value.trim()+" ("+$("personType").value+", "+date.value+").","ok");
+  name.value="";date.value="";$("personNote").value="";
+});
+
+/* Motivation alerts */
+function fmtTime(t){
+  var p=t.split(":");if(p.length!==2)return t;
+  var h=parseInt(p[0],10),m=p[1],ampm=h>=12?"PM":"AM";h=h%12;if(h===0)h=12;
+  return h+":"+m+" "+ampm;
+}
+function renderAlerts(){
+  var list=$("alertList");
+  if(!state.alerts.length){list.innerHTML='<p class="note">No motivation alerts yet. Schedule your first one below. 🔥</p>';return;}
+  var sorted=state.alerts.slice().sort(function(a,b){return a.time<b.time?-1:1;});
+  list.innerHTML=sorted.map(function(a){
+    return '<div class="entry"><button class="del" type="button" data-del-alert="'+esc(a.id)+'" aria-label="Delete alert">✕</button><b>'+esc(fmtTime(a.time))+'</b> <span class="when">'+esc(a.days)+'</span><div>'+esc(a.msg)+'</div><button class="btn ghost small" type="button" data-preview-alert="'+esc(a.id)+'" style="margin-top:8px">Preview</button></div>';
+  }).join("");
+  list.querySelectorAll("[data-del-alert]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      state.alerts=state.alerts.filter(function(a){return String(a.id)!==btn.getAttribute("data-del-alert");});
+      persist();renderAlerts();fb("alertFeedback","Alert removed.","ok");
+    });
+  });
+  list.querySelectorAll("[data-preview-alert]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var a=state.alerts.filter(function(x){return String(x.id)===btn.getAttribute("data-preview-alert");})[0];
+      if(a)showPreview(a.msg);
+    });
+  });
+}
+function showPreview(msg){
+  $("alertPreviewMsg").textContent=msg;
+  $("alertPreview").classList.add("show");
+  fb("alertFeedback","Preview shown below — that's how your alert will land. 🔥","ok");
+}
+$("addAlert").addEventListener("click",function(){
+  var time=$("alertTime"),msg=$("alertMsg"),bad=null;
+  [time,msg].forEach(function(el){el.classList.remove("bad");});
+  if(!time.value)bad=time;else if(!msg.value.trim())bad=msg;
+  if(bad){bad.classList.add("bad");bad.focus();fb("alertFeedback","Please fill in the "+(bad===time?"time":"message")+" highlighted above.","err");return;}
+  state.alerts.push({id:Date.now(),time:time.value,days:$("alertDays").value,msg:msg.value.trim()});
+  persist();renderAlerts();
+  fb("alertFeedback","✓ Motivation alert scheduled for "+fmtTime(time.value)+", "+$("alertDays").value+".","ok");
+  msg.value="";
+});
+$("previewAlert").addEventListener("click",function(){
+  var msg=$("alertMsg").value.trim();
+  if(!msg){$("alertMsg").classList.add("bad");$("alertMsg").focus();fb("alertFeedback","Type your motivation message above first, then preview it.","err");return;}
+  $("alertMsg").classList.remove("bad");showPreview(msg);
+});
+
+/* Save / load */
+$("saveData").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="manbot-mental-health-data.json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  fb("saveFeedback","✓ Backup saved — manbot-mental-health-data.json ("+state.checkins.length+" check-ins, "+state.people.length+" reminders, "+state.alerts.length+" alerts).","ok");
+});
+$("loadFile").addEventListener("change",function(ev){
+  var file=ev.target.files&&ev.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var p=JSON.parse(String(reader.result));
+      if(!p||typeof p!=="object"||!Array.isArray(p.checkins)||!Array.isArray(p.people)||!Array.isArray(p.alerts)){
+        fb("saveFeedback","That file isn't a Mental Health backup — nothing was changed.","err");return;
+      }
+      state={checkins:p.checkins,people:p.people,alerts:p.alerts};
+      persist();renderCheckins();renderPeople();renderAlerts();
+      fb("saveFeedback","✓ Data loaded — "+state.checkins.length+" check-ins, "+state.people.length+" reminders, "+state.alerts.length+" alerts restored.","ok");
+    }catch(e){fb("saveFeedback","Couldn't read that file — nothing was changed. Pick a manbot-mental-health-data.json backup.","err");}
+  };
+  reader.onerror=function(){fb("saveFeedback","Couldn't read that file — nothing was changed.","err");};
+  reader.readAsText(file);ev.target.value="";
+});
+
+renderCheckins();renderPeople();renderAlerts();
+</script>
+</body>
+</html>
